@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Terms of Use{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-10">
+    <h1 class="font-display text-3xl font-bold mb-2">Terms of Use</h1>
+    <p class="text-sm text-navy/50 mb-8">Last updated: July 2026</p>
+
+    <div class="prose-tl space-y-6 text-navy/80 text-sm leading-relaxed">
+        <p>Welcome to TasteLocal. By using this website, you agree to these terms. If you do not agree, please do not use the service.</p>
+
+        <section>
+            <h2 class="font-semibold text-navy text-base mb-2">What TasteLocal does</h2>
+            <p>TasteLocal is a platform that helps travellers discover local food vendors in East Singapore, plan itineraries, and make bookings. Vendors manage their own listings and respond to booking requests through a separate vendor portal.</p>
+        </section>
+
+        <section>
+            <h2 class="font-semibold text-navy text-base mb-2">Bookings</h2>
+            <ul class="list-disc pl-5 space-y-1">
+                <li>A booking request is not confirmed until the vendor accepts it.</li>
+                <li>You may cancel a pending or accepted booking using the secure link in your confirmation email.</li>
+                <li>Please arrive on time and respect each vendor's house rules.</li>
+                <li>Special requests are passed to the vendor; fulfilment depends on the vendor's capacity.</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2 class="font-semibold text-navy text-base mb-2">Reviews</h2>
+            <p>After a completed booking, you may leave an honest review on TasteLocal. Do not post offensive, false, or misleading content. We may remove reviews that break these rules.</p>
+        </section>
+
+        <section>
+            <h2 class="font-semibold text-navy text-base mb-2">AI translation</h2>
+            <p>Special requests and vendor replies may be translated automatically. Translations are provided as a convenience and may not be perfectly accurate. Important dietary or medical information should be confirmed directly with the vendor where possible.</p>
+        </section>
+
+        <section>
+            <h2 class="font-semibold text-navy text-base mb-2">Prototype disclaimer</h2>
+            <p>TasteLocal is currently a prototype for testing. Features such as email delivery are simulated. Vendor information, availability, and pricing may change. Use the service at your own discretion.</p>
+        </section>
+
+        <section>
+            <h2 class="font-semibold text-navy text-base mb-2">Contact</h2>
+            <p>Questions about these terms? Email <a href="mailto:tastelocal@testing.com" class="text-teal hover:underline">tastelocal@testing.com</a>.</p>
+        </section>
+    </div>
+
+    <a href="{% url 'home' %}" class="inline-block mt-8 text-sm text-teal hover:underline">&larr; Back to home</a>
+</div>
+{% endblock %}

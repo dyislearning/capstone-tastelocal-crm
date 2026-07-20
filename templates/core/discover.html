@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Discover{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-8">
+    <h1 class="font-display text-3xl font-bold mb-2">Search &amp; Discover</h1>
+    <p class="text-navy/60 mb-1">Find authentic eats across East Singapore</p>
+    <p class="text-sm text-navy/50 mb-4" id="discover-location-label">
+        {% if using_geolocation %}Sorted by distance from your location{% else %}Showing vendors near {{ default_area }}{% endif %}
+    </p>
+
+    <!-- Compact search (~1/5 screen height) -->
+    <form method="get" class="bg-white rounded-2xl px-4 py-3 shadow-sm border border-cream-dark mb-4" id="discover-form">
+        <div class="flex flex-wrap items-end gap-2 sm:gap-3">
+            <div class="flex-1 min-w-[140px]">
+                <input type="search" name="q" value="{{ search }}" placeholder="Search vendors, cuisines, areas…"
+                       class="tl-input w-full text-sm py-2">
+            </div>
+            <select name="cuisine" class="tl-input text-sm py-2 w-auto min-w-[110px]">
+                <option value="">All cuisines</option>
+                {% for c in cuisines %}
+                <option value="{{ c }}" {% if selected_cuisine == c %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+            </select>
+            <select name="price" class="tl-input text-sm py-2 w-auto min-w-[100px]">
+                <option value="">Any price</option>
+                <option value="$" {% if selected_price == '$' %}selected{% endif %}>$</option>
+                <option value="$$" {% if selected_price == '$$' %}selected{% endif %}>$$</option>
+                <option value="$$$" {% if selected_price == '$$$' %}selected{% endif %}>$$$</option>
+            </select>
+            <button type="submit" class="tl-btn tl-btn-primary text-sm px-5 py-2">Search</button>
+        </div>
+        <div class="flex flex-wrap gap-1.5 mt-2">
+            {% for value, label in dietary_choices %}
+            <label class="tl-chip text-xs">
+                <input type="checkbox" name="dietary" value="{{ value }}" {% if value in selected_dietary %}checked{% endif %} class="sr-only peer">
+                <span class="peer-checked:tl-chip-active py-1 px-2">{{ label }}</span>
+            </label>
+            {% endfor %}
+        </div>
+        <input type="hidden" name="lat" id="filter-lat" value="{{ user_lat }}">
+        <input type="hidden" name="lng" id="filter-lng" value="{{ user_lng }}">
+    </form>
+
+    <!-- Map (full width, below search) -->
+    <div class="h-[280px] sm:h-[320px] mb-6">
+        <div id="discover-map" class="w-full h-full rounded-2xl shadow-md border border-cream-dark z-0"></div>
+    </div>
+
+    <!-- Results -->
+    <div>
+        <h2 class="font-semibold mb-4">{{ vendors|length }} vendor{{ vendors|length|pluralize }} found</h2>
+        <div class="space-y-3">
+            {% for vendor, distance in vendors %}
+            <a href="{% url 'vendor_detail' vendor.slug %}" class="tl-list-card flex gap-4 group" data-vendor-id="{{ vendor.id }}">
+                <img src="{{ vendor.display_image }}" alt="" class="w-20 h-20 rounded-xl object-cover flex-shrink-0">
+                <div class="flex-1 min-w-0">
+                    <div class="flex justify-between">
+                        <h3 class="font-semibold group-hover:text-coral transition-colors truncate">{{ vendor.name }}</h3>
+                        <span class="tl-rating text-sm flex-shrink-0 ml-2">{{ vendor.rating }}★</span>
+                    </div>
+                    <p class="text-sm text-navy/60">{{ vendor.cuisine }} · {{ vendor.price_range }} · {{ vendor.area }}</p>
+                    {% if using_geolocation %}
+                    <p class="text-xs text-teal mt-1 tl-vendor-distance">{{ distance }} km</p>
+                    {% endif %}
+                    {% if vendor.get_dietary_tags_list %}
+                    <div class="flex flex-wrap gap-1 mt-2">
+                        {% for tag in vendor.get_dietary_tags_list %}
+                        <span class="tl-tag">{{ tag }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </a>
+            {% empty %}
+            <p class="text-navy/60 py-8 text-center">No vendors match your filters. Try broadening your search.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    window.TasteLocal.initDiscoverMap(
+        {{ map_markers_json|safe }},
+        {{ user_lat }},
+        {{ user_lng }},
+        {{ using_geolocation|yesno:"true,false" }}
+    );
+</script>
+{% endblock %}

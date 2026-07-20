@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+
+{% block title %}Vendor Dashboard{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-8">
+    <div class="flex flex-wrap justify-between items-start gap-4 mb-6">
+        <div>
+            <h1 class="font-display text-2xl font-bold">{{ vendor.name }}</h1>
+            <p class="text-navy/60">{{ vendor.area }} · {{ pending_count }} pending booking{{ pending_count|pluralize }} · Reads: {{ vendor.preferred_language }}</p>
+        </div>
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="text-sm text-navy/50 hover:text-coral">Sign out</button>
+        </form>
+    </div>
+
+    <div class="flex gap-1 mb-6 bg-white rounded-2xl p-1 border border-cream-dark" role="tablist">
+        <a href="?tab=bookings" class="tl-vendor-tab flex-1 text-center py-2.5 rounded-xl text-sm font-semibold {% if active_tab == 'bookings' %}tl-vendor-tab-active{% endif %}">Bookings</a>
+        <a href="?tab=profile" class="tl-vendor-tab flex-1 text-center py-2.5 rounded-xl text-sm font-semibold {% if active_tab == 'profile' %}tl-vendor-tab-active{% endif %}">Edit Profile</a>
+        <a href="?tab=reviews" class="tl-vendor-tab flex-1 text-center py-2.5 rounded-xl text-sm font-semibold {% if active_tab == 'reviews' %}tl-vendor-tab-active{% endif %}">Reviews</a>
+    </div>
+
+    {% if active_tab == 'bookings' %}
+    <section>
+        <h2 class="font-semibold text-lg mb-4">Incoming Bookings</h2>
+        {% if bookings %}
+        <div class="space-y-4">
+            {% for booking in bookings %}
+            <div class="bg-white rounded-2xl border border-cream-dark p-5">
+                <div class="flex flex-wrap justify-between gap-2 mb-3">
+                    <div>
+                        <p class="font-semibold">{{ booking.guest.display_name }}</p>
+                        <p class="text-sm text-navy/60">{{ booking.guest.country }}</p>
+                    </div>
+                    <span class="tl-status-{{ booking.status }}">{{ booking.get_status_display }}</span>
+                </div>
+                <p class="text-sm mb-2">{{ booking.booking_date }} at {{ booking.booking_time }} · {{ booking.pax }} pax · Traveller reads: {{ booking.guest.preferred_language }}</p>
+                {% if booking.special_request %}
+                <div class="bg-cream rounded-xl p-3 text-sm mb-3">
+                    <p class="text-xs text-navy/50 uppercase tracking-wide mb-1">Guest request (original)</p>
+                    <p>{{ booking.special_request }}</p>
+                    {% if booking.translated_request and booking.translated_request != booking.special_request %}
+                    <p class="text-xs text-navy/50 uppercase tracking-wide mt-2 mb-1">Translation ({{ vendor.preferred_language }})</p>
+                    <p class="text-teal-dark font-medium">{{ booking.translated_request }}</p>
+                    {% elif not booking.translated_request %}
+                    <p class="text-xs text-coral mt-2">Translation unavailable — check Groq API key in .env</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+                {% if booking.vendor_note %}
+                <p class="text-xs text-navy/50 mb-2">Your reply ({{ vendor.preferred_language }}): {{ booking.vendor_note }}</p>
+                {% endif %}
+                {% if booking.status == 'pending' %}
+                <form method="post" action="{% url 'vendor_booking_action' booking.id %}" class="flex flex-wrap gap-2 mt-3">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="accept">
+                    <input type="text" name="vendor_note" placeholder="Optional note" class="tl-input flex-1 min-w-[200px] text-sm">
+                    <button type="submit" class="tl-btn tl-btn-teal text-sm">Accept</button>
+                </form>
+                <form method="post" action="{% url 'vendor_booking_action' booking.id %}" class="flex flex-wrap gap-2 mt-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="decline">
+                    <input type="text" name="vendor_note" placeholder="Reason (optional)" class="tl-input flex-1 min-w-[200px] text-sm">
+                    <button type="submit" class="tl-btn tl-btn-secondary text-sm">Decline</button>
+                </form>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-navy/60">No bookings yet.</p>
+        {% endif %}
+    </section>
+
+    {% elif active_tab == 'profile' %}
+    <section>
+        <h2 class="font-semibold text-lg mb-2">Edit Stall Profile</h2>
+        <p class="text-sm text-navy/60 mb-6">Update how travellers see your stall on TasteLocal.</p>
+
+        <form method="post" action="{% url 'vendor_profile_update' %}" enctype="multipart/form-data" class="bg-white rounded-2xl border border-cream-dark p-5 sm:p-6 space-y-5">
+            {% csrf_token %}
+
+            <div>
+                <label class="tl-label" for="id_name">Stall name</label>
+                {{ profile_form.name }}
+                {% if profile_form.name.errors %}<p class="text-coral text-xs mt-1">{{ profile_form.name.errors.0 }}</p>{% endif %}
+            </div>
+
+            <div>
+                <label class="tl-label" for="id_tagline">Short summary</label>
+                {{ profile_form.tagline }}
+                {% if profile_form.tagline.errors %}<p class="text-coral text-xs mt-1">{{ profile_form.tagline.errors.0 }}</p>{% endif %}
+            </div>
+
+            <div>
+                <label class="tl-label" for="id_description">About your stall</label>
+                {{ profile_form.description }}
+                {% if profile_form.description.errors %}<p class="text-coral text-xs mt-1">{{ profile_form.description.errors.0 }}</p>{% endif %}
+            </div>
+
+            <div>
+                <label class="tl-label" for="id_address">Address</label>
+                {{ profile_form.address }}
+                {% if profile_form.address.errors %}<p class="text-coral text-xs mt-1">{{ profile_form.address.errors.0 }}</p>{% endif %}
+            </div>
+
+            <div>
+                <label class="tl-label" for="id_opening_hours">Opening hours</label>
+                {{ profile_form.opening_hours }}
+                <p class="text-xs text-navy/50 mt-1">One line per day or session, e.g. Mon–Sat: 7am–2pm</p>
+                {% if profile_form.opening_hours.errors %}<p class="text-coral text-xs mt-1">{{ profile_form.opening_hours.errors.0 }}</p>{% endif %}
+            </div>
+
+            <div>
+                <label class="tl-label" for="id_preferred_language">Preferred language</label>
+                {{ profile_form.preferred_language }}
+                <p class="text-xs text-navy/50 mt-1">Guest requests are translated into this language. Reply in this language — travellers see a translation.</p>
+                {% if profile_form.preferred_language.errors %}<p class="text-coral text-xs mt-1">{{ profile_form.preferred_language.errors.0 }}</p>{% endif %}
+            </div>
+
+            <div>
+                <label class="tl-label">Dietary specifications</label>
+                <div class="flex flex-wrap gap-3 mt-2">
+                    {% for value, label in dietary_choices %}
+                    <label class="flex items-center gap-2 text-sm bg-cream px-3 py-2 rounded-xl cursor-pointer hover:bg-teal/10 transition">
+                        <input type="checkbox" name="dietary" value="{{ value }}"
+                            {% if value in profile_form.dietary.value %}checked{% endif %}
+                            class="accent-teal">
+                        {{ label }}
+                    </label>
+                    {% endfor %}
+                </div>
+                {% if profile_form.dietary.errors %}<p class="text-coral text-xs mt-1">{{ profile_form.dietary.errors.0 }}</p>{% endif %}
+            </div>
+
+            <div>
+                <label class="tl-label" for="id_image">Stall photo</label>
+                {% if vendor.display_image %}
+                <div class="mb-3">
+                    <img src="{{ vendor.display_image }}" alt="Current stall photo" id="profile-image-preview"
+                         class="w-full max-w-xs h-40 object-cover rounded-xl border border-cream-dark">
+                    <p class="text-xs text-navy/50 mt-1">Current photo{% if vendor.image %} (uploaded){% else %} (placeholder){% endif %}</p>
+                </div>
+                {% endif %}
+                {{ profile_form.image }}
+                <p class="text-xs text-navy/50 mt-1">JPG or PNG, max 5 MB. Leave empty to keep current photo.</p>
+                {% if profile_form.image.errors %}<p class="text-coral text-xs mt-1">{{ profile_form.image.errors.0 }}</p>{% endif %}
+            </div>
+
+            <div class="pt-2 flex flex-col sm:flex-row gap-3">
+                <button type="submit" class="tl-btn tl-btn-primary">Save profile</button>
+                <a href="{% url 'vendor_detail' vendor.slug %}" class="tl-btn tl-btn-secondary text-center" target="_blank">Preview public page</a>
+            </div>
+        </form>
+    </section>
+
+    {% elif active_tab == 'reviews' %}
+    <section>
+        <h2 class="font-semibold text-lg mb-4">What TasteLocal customers say</h2>
+        {% if reviews %}
+        <div class="space-y-3">
+            {% for review in reviews %}
+            <div class="bg-white rounded-xl p-4 border border-cream-dark text-sm">
+                <div class="flex justify-between">
+                    <span class="font-medium">{{ review.author_name }}</span>
+                    <span>{{ review.rating }}★</span>
+                </div>
+                {% if review.guest %}
+                <p class="text-xs text-teal mt-1">{{ review.country|default:review.guest.country }}</p>
+                {% endif %}
+                <p class="text-navy/70 mt-1">{{ review.comment }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-navy/60">No reviews yet.</p>
+        {% endif %}
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>window.TasteLocal.initProfileImagePreview();</script>
+{% endblock %}

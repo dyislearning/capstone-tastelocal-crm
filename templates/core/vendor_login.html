@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Vendor Login{% endblock %}
+
+{% block content %}
+<div class="max-w-sm mx-auto px-4 py-16">
+    <div class="bg-white rounded-3xl border border-cream-dark p-8 shadow-sm">
+        <h1 class="font-display text-2xl font-bold text-center mb-2">Vendor Portal</h1>
+        <p class="text-sm text-navy/60 text-center mb-6">For pre-registered East Singapore vendors only</p>
+
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="tl-label">Username</label>
+                <input type="text" name="username" required class="tl-input w-full" autofocus>
+            </div>
+            <div>
+                <label class="tl-label">Password</label>
+                <input type="password" name="password" required class="tl-input w-full">
+            </div>
+            {% if form.errors %}
+            <p class="text-coral text-sm">Invalid credentials. Try again.</p>
+            {% endif %}
+            <button type="submit" class="tl-btn tl-btn-teal w-full">Sign in</button>
+        </form>
+
+        <p class="text-xs text-navy/40 text-center mt-6">Demo: uncle_lim / vendor123</p>
+    </div>
+</div>
+{% endblock %}

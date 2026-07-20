@@ -1,0 +1,29 @@
+# Environment & secrets
+.env
+.env.*
+
+# Virtual environment
+venv/
+ENV/
+env/
+.venv/
+
+# Python / Django
+__pycache__/
+*.py[cod]
+db.sqlite3
+*.sqlite3
+
+# Media uploads
+media/
+
+# IDE / OS
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+#outdated files
+new_vendors_for_seed.py
+old_seed_data.py
+

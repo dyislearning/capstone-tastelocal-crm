@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+
+{% block title %}Itinerary Planner{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-8">
+    <h1 class="font-display text-3xl font-bold mb-2">Itinerary Planner</h1>
+    <p class="text-navy/60 mb-8">Let us curate your East Singapore food adventure</p>
+
+    {% if not itinerary %}
+    <div class="bg-white rounded-3xl border border-cream-dark overflow-hidden shadow-sm"
+         data-active-tab="{{ active_tab|default:'quick' }}">
+        <div class="p-4 pb-0">
+            <div class="tl-tab-pill-group" role="tablist">
+                <button class="tl-tab{% if active_tab == 'quick' or not active_tab %} tl-tab-active{% endif %}" data-tab="quick" role="tab">Quick Start</button>
+                <button class="tl-tab{% if active_tab == 'ai' %} tl-tab-active{% endif %}" data-tab="ai" role="tab">Plan with AI</button>
+            </div>
+        </div>
+
+        <div id="tab-quick" class="p-6 sm:p-8{% if active_tab == 'ai' %} hidden{% endif %}">
+            <p class="text-navy/70 mb-6 text-center">Pick a vibe — we'll build a 3-day tasting trail instantly.</p>
+            <div class="grid gap-4">
+                <form method="post" action="{% url 'itinerary_quick_start' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="mode" value="hidden_gems">
+                    <button type="submit" class="tl-quick-btn w-full text-left">
+                        <span class="text-2xl">💎</span>
+                        <div>
+                            <p class="font-semibold text-lg">Hidden Gems</p>
+                            <p class="text-sm text-navy/60">Off-the-beaten-path stalls locals love</p>
+                        </div>
+                    </button>
+                </form>
+                <form method="post" action="{% url 'itinerary_quick_start' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="mode" value="favourites">
+                    <button type="submit" class="tl-quick-btn w-full text-left">
+                        <span class="text-2xl">⭐</span>
+                        <div>
+                            <p class="font-semibold text-lg">Everyone's Favourites</p>
+                            <p class="text-sm text-navy/60">Crowd-pleasers with stellar ratings</p>
+                        </div>
+                    </button>
+                </form>
+                <form method="post" action="{% url 'itinerary_quick_start' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="mode" value="surprise">
+                    <button type="submit" class="tl-quick-btn w-full text-left">
+                        <span class="text-2xl">🎲</span>
+                        <div>
+                            <p class="font-semibold text-lg">Surprise Me</p>
+                            <p class="text-sm text-navy/60">A lucky dip of East side flavours</p>
+                        </div>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div id="tab-ai" class="p-6 sm:p-8{% if active_tab != 'ai' %} hidden{% endif %}">
+            {% if ai_insufficient %}
+            <div class="mb-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-navy/80">
+                <p class="font-semibold text-navy mb-1">Not enough matching vendors</p>
+                <p>Broaden your cuisine or dietary filters, or choose a shorter date range, then generate again.</p>
+                <a href="{% url 'itinerary_planner' %}?new=1&amp;tab=ai" class="inline-block mt-3 tl-btn tl-btn-secondary text-sm">Reset criteria &amp; try again</a>
+            </div>
+            {% endif %}
+            <form method="post" action="{% url 'itinerary_ai' %}" class="space-y-5">
+                {% csrf_token %}
+                <div>
+                    <label class="tl-label">Number of pax</label>
+                    <input type="number" name="pax" value="2" min="1" max="20" class="tl-input w-full">
+                </div>
+                <div>
+                    <label class="tl-label">Dietary requirements</label>
+                    <div class="flex flex-wrap gap-3 mt-2">
+                        <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="dietary" value="halal"> Halal</label>
+                        <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="dietary" value="vegetarian"> Vegetarian</label>
+                        <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="dietary" value="vegan"> Vegan</label>
+                        <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="dietary" value="gluten-free"> Gluten-free</label>
+                        <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="dietary" value="seafood"> Seafood</label>
+                    </div>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="tl-label">Start date</label>
+                        <input type="date" name="start_date" required class="tl-input w-full" data-itinerary-start min="{% now 'Y-m-d' %}">
+                    </div>
+                    <div>
+                        <label class="tl-label">End date</label>
+                        <input type="date" name="end_date" required class="tl-input w-full" data-itinerary-end min="{% now 'Y-m-d' %}">
+                    </div>
+                </div>
+                <p class="text-xs text-navy/50">Maximum {{ max_itinerary_days|default:4 }} days for this prototype.</p>
+                <div>
+                    <label class="tl-label">Preferred cuisine (optional)</label>
+                    <select name="cuisine" class="tl-input w-full">
+                        <option value="">Any cuisine</option>
+                        <option value="Chinese">Chinese</option>
+                        <option value="Malay">Malay</option>
+                        <option value="Indian">Indian</option>
+                        <option value="Peranakan">Peranakan</option>
+                        <option value="Western">Western</option>
+                        <option value="Seafood">Seafood</option>
+                        <option value="Desserts">Desserts</option>
+                    </select>
+                </div>
+                <button type="submit" class="tl-btn tl-btn-primary w-full">Generate with AI</button>
+            </form>
+        </div>
+    </div>
+    {% else %}
+
+    <div class="mb-6 flex flex-wrap gap-3 items-center justify-between">
+        <div>
+            <h2 class="font-display text-xl font-bold">{{ mode_label }} Itinerary</h2>
+            <p class="text-sm text-navy/60">{{ itinerary.start_date }} → {{ itinerary.end_date }} · {{ itinerary.pax }} pax</p>
+        </div>
+        <div class="flex gap-2">
+            <form method="post" action="{% url 'itinerary_regenerate' %}">
+                {% csrf_token %}
+                <button type="submit" class="tl-btn tl-btn-secondary text-sm">Regenerate</button>
+            </form>
+            <a href="{% url 'itinerary_planner' %}?new=1" class="tl-btn tl-btn-secondary text-sm">Go Back</a>
+        </div>
+    </div>
+
+    <div class="space-y-6">
+        {% for day in itinerary.days %}
+        <div class="bg-white rounded-2xl border border-cream-dark overflow-hidden">
+            <div class="bg-gradient-to-r from-coral/10 to-teal/10 px-5 py-3">
+                <h3 class="font-semibold">{{ day.date_display }}</h3>
+            </div>
+            <div class="divide-y divide-cream-dark">
+                {% for slot in day.slots %}
+                <div class="p-5 tl-itinerary-slot" data-slot-id="{{ day.date }}-{{ slot.slot }}">
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <div class="flex gap-4 flex-1 min-w-0">
+                            <button type="button"
+                                    class="tl-itinerary-expand-trigger flex-shrink-0 rounded-xl focus:outline-none focus:ring-2 focus:ring-coral/40"
+                                    aria-expanded="false"
+                                    aria-controls="slot-details-{{ day.date }}-{{ slot.slot }}">
+                                <img src="{{ slot.vendor_image }}" alt="{{ slot.vendor_name }}"
+                                     class="w-16 h-16 rounded-xl object-cover hover:opacity-90 transition-opacity">
+                            </button>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs font-semibold text-coral uppercase">{{ slot.label }} · {{ slot.time }}</p>
+                                <button type="button"
+                                        class="tl-itinerary-expand-trigger text-left w-full focus:outline-none focus:ring-2 focus:ring-coral/40 rounded-lg"
+                                        aria-expanded="false"
+                                        aria-controls="slot-details-{{ day.date }}-{{ slot.slot }}">
+                                    <h4 class="font-semibold text-lg hover:text-coral transition-colors">{{ slot.vendor_name }}</h4>
+                                </button>
+                                <p class="text-sm text-navy/60">{{ slot.vendor_cuisine }} · {{ slot.vendor_area }} · {{ slot.vendor_rating }}★</p>
+                            </div>
+                        </div>
+                        <a href="{% url 'book_vendor' slot.vendor_slug %}?date={{ slot.suggested_date }}&time={{ slot.time }}&pax={{ slot.suggested_pax }}"
+                           class="tl-btn tl-btn-primary text-sm self-start sm:self-center whitespace-nowrap">
+                            Reserve Now
+                        </a>
+                    </div>
+                    <div id="slot-details-{{ day.date }}-{{ slot.slot }}"
+                         class="tl-itinerary-slot-details"
+                         hidden>
+                        <div class="mt-4 pt-4 border-t border-cream-dark text-sm text-navy/80 space-y-2">
+                            <p><span class="font-semibold text-navy">Cuisine:</span> {{ slot.vendor_cuisine }}</p>
+                            <p><span class="font-semibold text-navy">Area:</span> {{ slot.vendor_area }}</p>
+                            <p><span class="font-semibold text-navy">Rating:</span> {{ slot.vendor_rating }}★</p>
+                            <p><span class="font-semibold text-navy">About:</span> {{ slot.vendor_description }}</p>
+                            <p><span class="font-semibold text-navy">Opening hours:</span> {{ slot.vendor_opening_hours }}</p>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="mt-8 bg-white rounded-2xl border border-cream-dark p-6">
+        <h3 class="font-semibold mb-4">Email this itinerary to me</h3>
+        <form method="post" action="{% url 'itinerary_email' %}" class="grid sm:grid-cols-2 gap-4">
+            {% csrf_token %}
+            <input type="text" name="name" placeholder="Your name" required class="tl-input">
+            <input type="email" name="email" placeholder="Email address" required class="tl-input">
+            <button type="submit" class="tl-btn tl-btn-teal sm:col-span-2">Send itinerary</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    window.TasteLocal.initItineraryTabs();
+    window.TasteLocal.initItinerarySlotExpand();
+    window.TasteLocal.initItineraryDateLimits({{ max_itinerary_days|default:4 }});
+</script>
+{% endblock %}

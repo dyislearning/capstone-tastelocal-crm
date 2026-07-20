@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Cancel Booking{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto px-4 py-12">
+    {% if cancelled %}
+    <div class="text-center">
+        <div class="w-16 h-16 rounded-full bg-navy/10 flex items-center justify-center mx-auto mb-6 text-2xl">✕</div>
+        <h1 class="font-display text-2xl font-bold mb-2">Booking Cancelled</h1>
+        <p class="text-navy/60 mb-6">Your booking at <strong>{{ booking.vendor.name }}</strong> on {{ booking.booking_date }} has been cancelled.</p>
+        <a href="{% url 'home' %}" class="tl-btn tl-btn-primary">Back to home</a>
+    </div>
+    {% else %}
+    <div class="bg-white rounded-3xl border border-cream-dark p-6 sm:p-8 text-center">
+        <h1 class="font-display text-2xl font-bold mb-2">Cancel this booking?</h1>
+        <p class="text-navy/60 mb-6">
+            {{ booking.vendor.name }} · {{ booking.booking_date }} at {{ booking.booking_time }} · {{ booking.pax }} pax
+        </p>
+        <form method="post" class="flex flex-col sm:flex-row gap-3 justify-center">
+            {% csrf_token %}
+            <button type="submit" class="tl-btn tl-btn-primary">Yes, cancel booking</button>
+            <a href="{% url 'home' %}" class="tl-btn tl-btn-secondary">Keep booking</a>
+        </form>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

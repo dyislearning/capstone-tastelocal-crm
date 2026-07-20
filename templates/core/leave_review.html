@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Leave a Review{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto px-4 py-12">
+    {% if submitted %}
+    <div class="text-center">
+        <div class="w-16 h-16 rounded-full bg-teal/20 text-teal flex items-center justify-center mx-auto mb-6 text-3xl">★</div>
+        <h1 class="font-display text-2xl font-bold mb-2">Thank you!</h1>
+        {% if existing_review %}
+        <p class="text-navy/60 mb-6">Your review for {{ booking.vendor.name }} is already on file.</p>
+        {% else %}
+        <p class="text-navy/60 mb-4">Your review for <strong>{{ booking.vendor.name }}</strong> is now live.</p>
+        <p class="text-sm text-navy/50 mb-6">Updated rating: {{ vendor_rating }}★ ({{ vendor_review_count }} reviews)</p>
+        {% endif %}
+        <a href="{% url 'vendor_detail' booking.vendor.slug %}" class="tl-btn tl-btn-primary">View vendor page</a>
+    </div>
+    {% else %}
+    <h1 class="font-display text-2xl font-bold mb-2">Leave a Review</h1>
+    <p class="text-navy/60 mb-6">{{ booking.vendor.name }} · {{ booking.booking_date }}</p>
+
+    <form method="post" class="bg-white rounded-2xl border border-cream-dark p-6 space-y-4">
+        {% csrf_token %}
+        <div>
+            <label class="tl-label">Your rating</label>
+            <div class="flex flex-wrap gap-3 mt-2">
+                {% for value, label in form.rating.field.choices %}
+                <label class="flex items-center gap-2 text-sm bg-cream px-3 py-2 rounded-xl cursor-pointer">
+                    <input type="radio" name="rating" value="{{ value }}" required class="accent-teal">
+                    {{ label }}
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+        <div>
+            <label class="tl-label" for="id_comment">Your comment (optional)</label>
+            {{ form.comment }}
+        </div>
+        <button type="submit" class="tl-btn tl-btn-primary w-full">Submit Review</button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TasteLocal{% endblock %} — East Singapore Food</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="{% static 'css/tastelocal.css' %}">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        coral: { DEFAULT: '#FF6B4A', light: '#FF8A70', dark: '#E85A3A' },
+                        teal: { DEFAULT: '#2EC4B6', light: '#5DD9CD', dark: '#1FA89C' },
+                        gold: { DEFAULT: '#FFB703', light: '#FFC933' },
+                        cream: { DEFAULT: '#FFF8F0', dark: '#F5EDE3' },
+                        navy: { DEFAULT: '#1A2B4A', light: '#2D4268' },
+                    },
+                    fontFamily: {
+                        sans: ['DM Sans', 'system-ui', 'sans-serif'],
+                        display: ['Fraunces', 'Georgia', 'serif'],
+                    },
+                },
+            },
+        };
+    </script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-cream text-navy font-sans min-h-screen flex flex-col">
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-cream-dark">
+        <nav class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+            <a href="{% url 'home' %}" class="flex items-center gap-2 group">
+                <img src="{% static 'img/merlion-logo.svg' %}" alt="" class="w-9 h-9 rounded-xl shadow-sm" width="36" height="36">
+                <span class="font-display font-bold text-xl text-navy group-hover:text-coral transition-colors">TasteLocal</span>
+            </a>
+            <div class="hidden sm:flex items-center gap-6 text-sm font-medium">
+                <a href="{% url 'discover' %}" class="hover:text-coral transition-colors">Discover</a>
+                <a href="{% url 'itinerary_planner' %}" class="hover:text-coral transition-colors">Plan Itinerary</a>
+                <a href="{% url 'vendor_login' %}" class="text-navy/60 hover:text-teal transition-colors text-xs">Vendor Login</a>
+            </div>
+            <button id="mobile-menu-btn" class="sm:hidden p-2 rounded-lg hover:bg-cream" aria-label="Menu">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+        </nav>
+        <div id="mobile-menu" class="hidden sm:hidden border-t border-cream-dark bg-white px-4 py-3 space-y-3">
+            <a href="{% url 'discover' %}" class="block py-2 font-medium">Discover</a>
+            <a href="{% url 'itinerary_planner' %}" class="block py-2 font-medium">Plan Itinerary</a>
+            <a href="{% url 'vendor_login' %}" class="block py-2 text-navy/60">Vendor Login</a>
+        </div>
+    </header>
+
+    {% if messages %}
+    <div class="max-w-6xl mx-auto px-4 pt-4 space-y-2" id="flash-messages">
+        {% for message in messages %}
+        <div class="tl-flash tl-flash-{{ message.tags }} px-4 py-3 rounded-2xl text-sm font-medium" role="alert">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main class="flex-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="tl-footer mt-auto bg-gradient-to-br from-coral via-[#FF7A45] to-gold text-navy">
+        <div class="max-w-6xl mx-auto px-4 py-10">
+            <div class="grid sm:grid-cols-3 gap-8">
+                <div>
+                    <p class="font-display font-bold text-navy text-lg mb-2">TasteLocal</p>
+                    <p class="text-sm text-navy/90">Authentic local food in Singapore (East Region for Beta)</p>
+                    <p class="text-sm text-navy/75 mt-2">Bedok · Tampines · Pasir Ris · Changi</p>
+                </div>
+                <div class="text-sm space-y-2">
+                    <p class="font-semibold text-navy">Legal</p>
+                    <a href="{% url 'privacy_policy' %}" class="block text-navy/85 hover:text-navy hover:underline font-medium">Privacy Policy</a>
+                    <a href="{% url 'terms_of_use' %}" class="block text-navy/85 hover:text-navy hover:underline font-medium">Terms of Use</a>
+                </div>
+                <div class="text-sm space-y-2">
+                    <p class="font-semibold text-navy">Contact</p>
+                    <a href="mailto:tastelocal@testing.com" class="text-navy/85 hover:text-navy hover:underline font-medium">tastelocal@testing.com</a>
+                    <p class="text-navy/70 text-xs mt-2">Beta Version — no account needed for travellers</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="{% static 'js/tastelocal.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Reserve at {{ vendor.name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto px-4 py-8">
+    <a href="{% url 'vendor_detail' vendor.slug %}" class="text-sm text-teal hover:underline mb-4 inline-block">&larr; Back to {{ vendor.name }}</a>
+
+    <div class="bg-white rounded-3xl border border-cream-dark p-6 sm:p-8 shadow-sm">
+        <div class="flex gap-4 mb-6 pb-6 border-b border-cream-dark">
+            <img src="{{ vendor.display_image }}" alt="" class="w-16 h-16 rounded-xl object-cover">
+            <div>
+                <h1 class="font-display text-xl font-bold">Reserve at {{ vendor.name }}</h1>
+                <p class="text-sm text-navy/60">{{ vendor.cuisine }} · {{ vendor.area }}</p>
+            </div>
+        </div>
+
+        {% if prefill %}
+        <p class="text-xs bg-teal/10 text-teal-dark px-3 py-2 rounded-xl mb-4">
+            Pre-filled from your itinerary — adjust as needed.
+        </p>
+        {% endif %}
+
+        <form method="post" id="booking-form" class="space-y-4">
+            {% csrf_token %}
+            {% for field in form %}
+            <div>
+                <label class="tl-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<p class="text-xs text-navy/50 mt-1">{{ field.help_text }}</p>{% endif %}
+                {% if field.errors %}<p class="text-coral text-xs mt-1">{{ field.errors.0 }}</p>{% endif %}
+            </div>
+            {% endfor %}
+
+            <button type="submit" class="tl-btn tl-btn-primary w-full mt-2">Confirm Booking</button>
+        </form>
+        <p class="text-xs text-navy/50 text-center mt-4">No account needed. Your special request can be in any language — the vendor receives a translation.</p>
+    </div>
+</div>
+{% endblock %}

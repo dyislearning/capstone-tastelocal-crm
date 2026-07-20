@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="relative overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-br from-coral/10 via-cream to-teal/10"></div>
+    <div class="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-gold/20 blur-3xl"></div>
+    <div class="absolute -left-10 bottom-0 w-56 h-56 rounded-full bg-teal/15 blur-2xl"></div>
+
+    <div class="relative max-w-6xl mx-auto px-4 py-12 sm:py-20">
+        <div class="grid lg:grid-cols-2 gap-10 items-center">
+            <div>
+                <p class="text-navy/50 text-sm mb-2">(Have you eaten?)</p>
+                <div class="flex flex-wrap items-center gap-3 mb-3">
+                    <h1 class="font-display text-4xl sm:text-5xl font-bold text-navy leading-tight">
+                        Jiak Ba Buay?
+                    </h1>
+                    <span class="tl-beta-badge">Beta</span>
+                </div>
+                <p class="text-navy/80 text-xl font-semibold mb-8 tracking-wide">
+                    Find. Book. Jiak.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <a href="{% url 'itinerary_planner' %}" class="tl-btn tl-btn-primary text-center">
+                        Plan My Itinerary
+                    </a>
+                    <a href="{% url 'discover' %}" class="tl-btn tl-btn-secondary text-center">
+                        Search &amp; Discover
+                    </a>
+                </div>
+            </div>
+
+            <div class="relative">
+                <div class="tl-hero-illustration rounded-3xl p-8 shadow-xl">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="tl-iso-card bg-white rounded-2xl p-4 shadow-md transform -rotate-3">
+                            <div class="w-full h-24 bg-gradient-to-br from-orange-200 to-coral/30 rounded-xl mb-2">
+                                    <img src="https://imagine-public.x.ai/imagine-public/share-images/855e79e3-7f3e-4ff0-84f3-afcf9e434bb9.jpg" 
+                                    alt="Laksa" class="w-full h-24 object-cover rounded-xl mb-2" />
+                            <p class="text-xs font-semibold">Slurps Laksa</p>
+                            <!-- <p class="text-[10px] text-navy/50">Bedok</p> -->
+                            </div>
+                        </div>
+                        <div class="tl-iso-card bg-white rounded-2xl p-4 shadow-md transform rotate-2 translate-y-4">
+                            <div class="w-full h-24 bg-gradient-to-br from-yellow-200 to-gold/40 rounded-xl mb-2">
+                                    <img src="https://imagine-public.x.ai/imagine-public/share-images/0600528e-9b00-47ac-8574-1c90c386a357.jpg" 
+                                    alt="Satay" class="w-full h-24 object-cover rounded-xl mb-2" />                            
+                            <p class="text-xs font-semibold">Chomps Satay</p>
+                            <!-- <p class="text-[10px] text-navy/50">Tampines</p> -->
+                            </div>
+                        </div>
+                        <div class="tl-iso-card bg-white rounded-2xl p-4 shadow-md transform rotate-1">
+                            <div class="w-full h-24 bg-gradient-to-br from-teal-100 to-teal/30 rounded-xl mb-2">
+                            <img src="https://imagine-public.x.ai/imagine-public/share-images/b60bc1e2-f309-454c-82af-6ba7a43caf09.jpg" 
+                                    alt="Nasi Lemak" class="w-full h-24 object-cover rounded-xl mb-2" />                                 
+                            <p class="text-xs font-semibold">Gobbles Nasi Lemak</p>
+                            <!-- <p class="text-[10px] text-navy/50">Pasir Ris</p> -->
+                            </div>
+                        </div>
+                        <div class="tl-iso-card bg-white rounded-2xl p-4 shadow-md transform -rotate-2 translate-y-2">
+                            <div class="w-full h-24 bg-gradient-to-br from-rose-100 to-coral/20 rounded-xl mb-2">
+                            <img src="https://imagine-public.x.ai/imagine-public/share-images/be8eecd0-c1a4-4665-819c-6599ce5825b1.jpg" 
+                                    alt="Kueh" class="w-full h-24 object-cover rounded-xl mb-2" />
+                            <p class="text-xs font-semibold">Chews Kueh-Kueh</p>
+                            <!-- <p class="text-[10px] text-navy/50">Changi</p> -->
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="max-w-6xl mx-auto px-4 py-10" id="nearby-section">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h2 class="font-display text-2xl font-bold" id="nearby-heading">
+                {% if using_geolocation %}Near You{% else %}Popular in East Singapore{% endif %}
+            </h2>
+            <p class="text-sm text-navy/60 mt-1" id="nearby-subheading">
+                {% if using_geolocation %}Based on your location{% else %}Showing favourites near {{ default_area }}{% endif %}
+            </p>
+        </div>
+        <button id="use-location-btn" class="text-sm text-teal font-medium hover:underline flex items-center gap-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            Use my location
+        </button>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" id="nearby-vendors-grid">
+        {% for vendor, distance in nearby_vendors %}
+        <a href="{% url 'vendor_detail' vendor.slug %}" class="tl-vendor-card group">
+            <div class="aspect-[4/3] overflow-hidden rounded-t-2xl">
+                <img src="{{ vendor.display_image }}" alt="{{ vendor.name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+            </div>
+            <div class="p-4">
+                <div class="flex justify-between items-start">
+                    <h3 class="font-semibold text-navy group-hover:text-coral transition-colors">{{ vendor.name }}</h3>
+                    <span class="tl-rating">{{ vendor.rating }}★</span>
+                </div>
+                <p class="text-sm text-navy/60 mt-1">{{ vendor.cuisine }} · {{ vendor.area }}</p>
+                {% if using_geolocation %}
+                <p class="text-xs text-teal mt-2 tl-vendor-distance">{{ distance }} km away</p>
+                {% endif %}
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="bg-white py-12 mt-6">
+    <div class="max-w-6xl mx-auto px-4">
+        <h2 class="font-display text-2xl font-bold mb-6">How it works</h2>
+        <div class="grid sm:grid-cols-3 gap-6">
+            <div class="tl-step-card">
+                <span class="tl-step-num">1</span>
+                <h3 class="font-semibold mt-3">Discover or Plan</h3>
+                <p class="text-sm text-navy/60 mt-2">Browse vendors on the map or let Quick Start / AI build your perfect food trail in East Singapore.</p>
+            </div>
+            <div class="tl-step-card">
+                <span class="tl-step-num">2</span>
+                <h3 class="font-semibold mt-3">Book in Seconds</h3>
+                <p class="text-sm text-navy/60 mt-2">No account needed. Just share your name, email, and preferences.</p>
+            </div>
+            <div class="tl-step-card">
+                <span class="tl-step-num">3</span>
+                <h3 class="font-semibold mt-3">Jiak Like a Local</h3>
+                <p class="text-sm text-navy/60 mt-2">Get your booking confirmed. Cancel anytime with one click from your email.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    window.TasteLocal = window.TasteLocal || {};
+    window.TasteLocal.defaultLat = {{ default_lat }};
+    window.TasteLocal.defaultLng = {{ default_lng }};
+    window.TasteLocal.usingGeolocation = {{ using_geolocation|yesno:"true,false" }};
+    window.TasteLocal.initHomeGeolocation();
+</script>
+{% endblock %}

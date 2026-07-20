@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Booking Confirmed{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto px-4 py-12 text-center">
+    <div class="w-16 h-16 rounded-full bg-teal/20 text-teal flex items-center justify-center mx-auto mb-6 text-3xl">✓</div>
+    <h1 class="font-display text-3xl font-bold mb-2">Booking Request Received!</h1>
+    <p class="text-navy/60 mb-8">We've forwarded your booking request to {{ booking.vendor.name }}. They will confirm availability shortly.</p>
+    <!-- <p class="text-navy/60 mb-8">A booking request email has been sent to <strong>{{ booking.guest.email }}</strong> (simulated).</p> -->
+
+    <div class="bg-white rounded-2xl border border-cream-dark p-6 text-left space-y-3 mb-8">
+        <div class="flex justify-between"><span class="text-navy/50">Vendor</span><span class="font-semibold">{{ booking.vendor.name }}</span></div>
+        <div class="flex justify-between"><span class="text-navy/50">Date</span><span>{{ booking.booking_date }}</span></div>
+        <div class="flex justify-between"><span class="text-navy/50">Time</span><span>{{ booking.booking_time }}</span></div>
+        <div class="flex justify-between"><span class="text-navy/50">Pax</span><span>{{ booking.pax }}</span></div>
+        <div class="flex justify-between"><span class="text-navy/50">Status</span><span class="tl-status-pending">Pending {{ booking.vendor.name }} confirmation</span></div>
+        {% if booking.special_request %}
+        <div class="pt-3 border-t border-cream-dark">
+            <p class="text-navy/50 text-sm mb-1">Your special request</p>
+            <p class="text-sm">{{ booking.special_request }}</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="bg-navy/5 rounded-2xl p-4 text-sm text-left mb-8">
+        <p class="font-semibold mb-2">📧 Simulated confirmation email</p>
+        <p class="text-navy/70">Hi {{ booking.guest.display_name }}, your booking at {{ booking.vendor.name }} is received! This is not a confirmation email and does not guarantee your reservation. The vendor will respond to you shortly</p>
+        <p class="text-navy/70 mt-2">To cancel, use this secure link:</p>
+        <a href="{{ cancel_url }}" class="text-coral break-all hover:underline">{{ cancel_url }}</a>
+        <p class="text-navy/70 mt-3">Track status &amp; leave a review after confirmation:</p>
+        <a href="{{ status_url }}" class="text-teal break-all hover:underline">{{ status_url }}</a>
+    </div>
+
+    <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <a href="{% url 'vendor_detail' booking.vendor.slug %}" class="tl-btn tl-btn-secondary">View vendor</a>
+        <a href="{% url 'discover' %}" class="tl-btn tl-btn-primary">Discover more</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Booking Status{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto px-4 py-12">
+    <h1 class="font-display text-2xl font-bold mb-2">Booking Status</h1>
+    <p class="text-navy/60 mb-6">{{ booking.vendor.name }} · {{ booking.booking_date }} at {{ booking.booking_time }}</p>
+
+    <div class="bg-white rounded-2xl border border-cream-dark p-6 space-y-3 mb-6">
+        <div class="flex justify-between">
+            <span class="text-navy/50">Guest</span>
+            <span>{{ booking.guest.display_name }}</span>
+        </div>
+        <div class="flex justify-between">
+            <span class="text-navy/50">Pax</span>
+            <span>{{ booking.pax }}</span>
+        </div>
+        <div class="flex justify-between">
+            <span class="text-navy/50">Status</span>
+            <span class="tl-status-{{ booking.status }}">{{ booking.get_status_display }}</span>
+        </div>
+    </div>
+
+    {% if booking.vendor_note %}
+    <div class="bg-cream rounded-2xl p-5 mb-6 text-sm">
+        <p class="font-semibold mb-2">Message from {{ booking.vendor.name }}</p>
+        {% if reply_translated %}
+        <p class="text-navy/80">{{ vendor_reply }}</p>
+        {% else %}
+        <p class="text-navy/80">{{ booking.vendor_note }}</p>
+        <p class="text-xs text-coral mt-2">Translation unavailable — showing vendor's original message.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if booking.status == 'accepted' %}
+    <div class="bg-teal/10 rounded-2xl p-5 mb-6">
+        <p class="font-semibold mb-2">Booking complete!</p>
+        <p class="text-sm text-navy/70 mb-4">Your visit is confirmed. We'd love to hear how it went.</p>
+        {% if existing_review %}
+        <p class="text-sm text-teal-dark font-medium">You have already submitted a review. Thank you!</p>
+        {% elif review_url %}
+        <a href="{{ review_url }}" class="tl-btn tl-btn-primary w-full text-center">Leave a Review</a>
+        {% endif %}
+    </div>
+    {% elif booking.status == 'pending' %}
+    <p class="text-sm text-navy/60 mb-6">Waiting for the vendor to confirm your booking. Check back here later.</p>
+    {% elif booking.status == 'declined' %}
+    <p class="text-sm text-coral mb-6">This booking was declined by the vendor.</p>
+    {% elif booking.status == 'cancelled' %}
+    <p class="text-sm text-navy/50 mb-6">This booking has been cancelled.</p>
+    {% endif %}
+
+    {% if booking.status == 'pending' or booking.status == 'accepted' %}
+    <a href="{{ cancel_url }}" class="text-sm text-navy/50 hover:text-coral">Cancel this booking</a>
+    {% endif %}
+</div>
+{% endblock %}

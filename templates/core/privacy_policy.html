@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Privacy Policy{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-10">
+    <h1 class="font-display text-3xl font-bold mb-2">Privacy Policy</h1>
+    <p class="text-sm text-navy/50 mb-8">Last updated: July 2026</p>
+
+    <div class="prose-tl space-y-6 text-navy/80 text-sm leading-relaxed">
+        <p>TasteLocal helps travellers discover and book local food experiences in East Singapore. This policy explains what personal information we collect and how we use it. We keep things simple and transparent.</p>
+
+        <section>
+            <h2 class="font-semibold text-navy text-base mb-2">What we collect</h2>
+            <p>When you book a vendor or save an itinerary, we may collect:</p>
+            <ul class="list-disc pl-5 mt-2 space-y-1">
+                <li>Your name and email address</li>
+                <li>Your country of residence</li>
+                <li>Your preferred language (so vendors can reply in a language you understand)</li>
+                <li>Booking details (date, time, party size, special requests)</li>
+            </ul>
+            <p class="mt-2">You do not need to create an account to use TasteLocal as a traveller.</p>
+        </section>
+
+        <section>
+            <h2 class="font-semibold text-navy text-base mb-2">How we use your information</h2>
+            <ul class="list-disc pl-5 space-y-1">
+                <li>To process and manage your bookings with vendors</li>
+                <li>To send booking confirmations, updates, and review invitations (simulated emails in this prototype)</li>
+                <li>To translate special requests between you and vendors</li>
+                <li>To improve our service and support you if you contact us</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2 class="font-semibold text-navy text-base mb-2">Who we share it with</h2>
+            <p>We share relevant booking details with the vendor you book with, so they can confirm your reservation. We do not sell your personal information to third parties.</p>
+        </section>
+
+        <section>
+            <h2 class="font-semibold text-navy text-base mb-2">How long we keep it</h2>
+            <p>We keep booking and contact records for as long as needed to operate the service and resolve any issues. You may request deletion by emailing us.</p>
+        </section>
+
+        <section>
+            <h2 class="font-semibold text-navy text-base mb-2">Your choices</h2>
+            <p>You can cancel a booking using the secure link in your confirmation email. To ask about your data or request changes, contact us at <a href="mailto:tastelocal@testing.com" class="text-teal hover:underline">tastelocal@testing.com</a>.</p>
+        </section>
+
+        <section>
+            <h2 class="font-semibold text-navy text-base mb-2">Security</h2>
+            <p>We take reasonable steps to protect your information. This is a prototype — please do not enter highly sensitive personal data.</p>
+        </section>
+    </div>
+
+    <a href="{% url 'home' %}" class="inline-block mt-8 text-sm text-teal hover:underline">&larr; Back to home</a>
+</div>
+{% endblock %}
